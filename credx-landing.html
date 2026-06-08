@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CredX — Análise de Crédito Corporativo em 60 Segundos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{--ink:#0D0F14;--ink2:#161A23;--ink3:#1E2330;--teal:#00C9A7;--teal2:#00F5CC;--amber:#FFB800;--red:#FF4D6D;--blue:#4D9EFF;--fog:#8891A5;--mist:#C4CAD8;--snow:#F0F2F8;--border:rgba(255,255,255,0.07);--border2:rgba(0,201,167,0.22);--card:rgba(22,26,35,0.95);}
+body{font-family:'Syne',sans-serif;background:var(--ink);color:var(--snow);overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+.orb1{width:700px;height:700px;background:radial-gradient(circle,rgba(0,201,167,0.07),transparent 70%);top:-250px;right:-150px;animation:d1 20s ease-in-out infinite}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(77,158,255,0.05),transparent 70%);bottom:-150px;left:-100px;animation:d2 25s ease-in-out infinite}
+@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-80px,100px)}}
+@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(100px,-80px)}}
+nav{position:sticky;top:0;z-index:200;height:68px;padding:0 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,15,20,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#00C9A7,#00F5CC);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:#0D0F14;letter-spacing:-0.05em}
+.nav-name{font-size:20px;font-weight:800;color:var(--snow);letter-spacing:-0.03em}
+.nav-name span{color:var(--teal)}
+.nav-sub{font-size:10px;color:var(--fog);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em}
+.nav-links{display:flex;gap:32px}
+.nav-links a{font-size:14px;font-weight:600;color:var(--fog);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--snow)}
+.nav-cta{padding:10px 24px;border-radius:8px;background:linear-gradient(135deg,#00C9A7,#00F5CC);color:#0D0F14;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:all .2s;text-decoration:none}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,201,167,0.35)}
+section{position:relative;z-index:1}
+.hero{min-height:96vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 24px 60px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:0.14em;color:var(--teal);background:rgba(0,201,167,0.08);border:1px solid var(--border2);border-radius:20px;padding:7px 18px;margin-bottom:36px;animation:up .7s ease both}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+h1.hero-title{font-family:'Instrument Serif',serif;font-size:clamp(44px,7vw,90px);line-height:1.04;letter-spacing:-0.025em;color:var(--snow);animation:up .7s .1s ease both}
+h1.hero-title em{font-style:italic;color:var(--teal)}
+.hero-sub{font-size:clamp(16px,2vw,19px);color:var(--fog);max-width:580px;line-height:1.7;margin:20px auto 44px;font-weight:400;animation:up .7s .2s ease both}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:up .7s .3s ease both}
+.btn-primary{padding:17px 38px;border-radius:10px;background:linear-gradient(135deg,#00C9A7,#00F5CC);color:#0D0F14;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;border:none;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(0,201,167,0.38)}
+.btn-ghost{padding:17px 38px;border-radius:10px;background:transparent;color:var(--snow);font-family:'Syne',sans-serif;font-size:16px;font-weight:600;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-ghost:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.04)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:820px;margin:64px auto 0;border:1px solid var(--border);border-radius:18px;background:var(--card);backdrop-filter:blur(12px);overflow:hidden;animation:up .7s .4s ease both}
+.stat{flex:1;min-width:160px;padding:28px 20px;text-align:center;border-right:1px solid var(--border)}
+.stat:last-child{border-right:none}
+.stat-n{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:500;color:var(--teal)}
+.stat-l{font-size:12px;color:var(--fog);margin-top:5px;letter-spacing:.06em}
+.como{padding:110px 24px}
+.sec-center{text-align:center;max-width:620px;margin:0 auto 70px}
+.eyebrow{font-size:11px;font-family:'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--teal);display:block;margin-bottom:16px}
+.sec-center h2{font-family:'Instrument Serif',serif;font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.02em;color:var(--snow);margin-bottom:16px}
+.sec-center p{font-size:16px;color:var(--fog);line-height:1.65;font-weight:400}
+.steps-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:1100px;margin:0 auto;background:var(--border);border-radius:20px;overflow:hidden}
+@media(max-width:768px){.steps-flow{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.steps-flow{grid-template-columns:1fr}}
+.step-box{background:var(--ink2);padding:40px 28px;position:relative;overflow:hidden;transition:background .3s}
+.step-box:hover{background:var(--ink3)}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:300;color:rgba(0,201,167,.15);line-height:1;margin-bottom:20px}
+.step-icon{font-size:28px;margin-bottom:14px}
+.step-title{font-size:15px;font-weight:700;color:var(--snow);margin-bottom:8px}
+.step-desc{font-size:13px;color:var(--fog);line-height:1.6;font-weight:400}
+.features{padding:0 24px 110px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;max-width:1100px;margin:0 auto;background:var(--border);border-radius:20px;overflow:hidden}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.feat-grid{grid-template-columns:1fr}}
+.feat{background:var(--ink2);padding:36px 28px;transition:background .3s;position:relative;overflow:hidden}
+.feat::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 0% 0%,rgba(0,201,167,.06),transparent 60%);opacity:0;transition:opacity .3s}
+.feat:hover{background:var(--ink3)}
+.feat:hover::after{opacity:1}
+.feat-ico{width:50px;height:50px;border-radius:12px;background:rgba(0,201,167,.1);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:20px}
+.feat-t{font-size:16px;font-weight:700;color:var(--snow);margin-bottom:10px}
+.feat-d{font-size:13px;color:var(--fog);line-height:1.65;font-weight:400}
+.feat-tag{display:inline-block;margin-top:16px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--teal);background:rgba(0,201,167,.08);border:1px solid var(--border2);border-radius:4px;padding:3px 9px;letter-spacing:.08em}
+.paraquem{padding:0 24px 110px}
+.cards-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:0 auto}
+@media(max-width:768px){.cards-row{grid-template-columns:1fr}}
+.pq-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:32px;transition:all .3s}
+.pq-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.pq-emoji{font-size:36px;margin-bottom:16px}
+.pq-title{font-size:17px;font-weight:700;color:var(--snow);margin-bottom:10px}
+.pq-desc{font-size:13px;color:var(--fog);line-height:1.65;font-weight:400}
+.pq-items{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.pq-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--mist)}
+.pq-check{color:var(--teal);flex-shrink:0;font-size:14px}
+.pricing{padding:0 24px 110px}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1020px;margin:0 auto}
+@media(max-width:900px){.price-grid{grid-template-columns:1fr}}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;position:relative;transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-4px)}
+.pc.hot{border-color:var(--teal);background:linear-gradient(160deg,rgba(0,201,167,.09),var(--card));box-shadow:0 0 70px rgba(0,201,167,.12)}
+.hot-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#00C9A7,#00F5CC);color:#0D0F14;font-size:10px;font-weight:700;letter-spacing:.1em;padding:5px 16px;border-radius:20px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.pc-tier{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.12em;margin-bottom:10px}
+.pc-name{font-family:'Instrument Serif',serif;font-size:26px;color:var(--snow);margin-bottom:18px}
+.pc-price{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}
+.pc-cur{font-size:16px;font-weight:700;color:var(--fog);margin-top:8px}
+.pc-num{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:500;color:var(--snow)}
+.pc-per{font-size:14px;color:var(--fog)}
+.pc-desc{font-size:12px;color:var(--fog);line-height:1.55;margin-bottom:24px}
+.pc-div{height:1px;background:var(--border);margin-bottom:22px}
+.pc-feats{display:flex;flex-direction:column;gap:10px;margin-bottom:30px}
+.pf{display:flex;align-items:flex-start;gap:9px;font-size:13px}
+.pf-ok{color:var(--teal);flex-shrink:0}
+.pf-no{color:var(--fog);flex-shrink:0}
+.pf-t{color:var(--mist);line-height:1.4}
+.pf-t.dim{color:var(--fog)}
+.pc-btn{width:100%;padding:14px;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .2s}
+.pc-btn-g{background:rgba(255,255,255,.05);border:1.5px solid var(--border);color:var(--snow)}
+.pc-btn-g:hover{border-color:rgba(255,255,255,.22)}
+.pc-btn-t{background:linear-gradient(135deg,#00C9A7,#00F5CC);color:#0D0F14}
+.pc-btn-t:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,201,167,.35)}
+.cta-final{padding:0 24px 110px}
+.cta-box{max-width:820px;margin:0 auto;background:linear-gradient(135deg,rgba(0,201,167,.1),rgba(77,158,255,.06));border:1px solid var(--border2);border-radius:24px;padding:70px 48px;text-align:center}
+.cta-box h2{font-family:'Instrument Serif',serif;font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;color:var(--snow);margin-bottom:16px}
+.cta-box p{font-size:16px;color:var(--fog);max-width:480px;margin:0 auto 40px;line-height:1.65;font-weight:400}
+.cta-box-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.whatsapp-btn{display:inline-flex;align-items:center;gap:10px;padding:17px 36px;border-radius:10px;background:#25D366;color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;text-decoration:none;transition:all .2s}
+.whatsapp-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(37,211,102,.35)}
+footer{border-top:1px solid var(--border);padding:48px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px;position:relative;z-index:1}
+.foot-brand{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--fog);line-height:1.8}
+.foot-brand strong{color:var(--teal)}
+.foot-links{display:flex;gap:24px}
+.foot-links a{font-size:13px;color:var(--fog);text-decoration:none;transition:color .2s}
+.foot-links a:hover{color:var(--teal)}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+.revealed{opacity:1;transform:none}
+@media(max-width:640px){nav{padding:0 20px}.nav-links{display:none}.hero{padding:80px 20px 40px}.cta-box{padding:48px 24px}footer{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<nav>
+  <a class="nav-brand" href="#">
+    <div class="nav-mark">CX</div>
+    <div><div class="nav-name">Cred<span>X</span></div><div class="nav-sub">by MAV Consultoria</div></div>
+  </a>
+  <div class="nav-links">
+    <a href="#como">Como funciona</a>
+    <a href="#funcionalidades">Funcionalidades</a>
+    <a href="#precos">Preços</a>
+  </div>
+  <a href="credx-sistema.html" class="nav-cta">Acessar Sistema →</a>
+</nav>
+<section class="hero">
+  <div class="hero-pill"><span class="hero-dot"></span> PLATAFORMA DE CRÉDITO CORPORATIVO COM IA</div>
+  <h1 class="hero-title">Análise de crédito<br><em>em 60 segundos.</em></h1>
+  <p class="hero-sub">A ferramenta que transforma escritórios de contabilidade em consultores de crédito corporativo. Score, elegibilidade e documentação automática para BNDES, BRDE e bancos comerciais.</p>
+  <div class="hero-btns">
+    <a href="credx-sistema.html" class="btn-primary">Experimentar agora — grátis</a>
+    <a href="#precos" class="btn-ghost">Ver planos e preços</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">60s</div><div class="stat-l">análise completa</div></div>
+    <div class="stat"><div class="stat-n">6+</div><div class="stat-l">linhas de crédito</div></div>
+    <div class="stat"><div class="stat-n">100%</div><div class="stat-l">documentação gerada</div></div>
+    <div class="stat"><div class="stat-n">R$ 0</div><div class="stat-l">para começar</div></div>
+  </div>
+</section>
+<section class="como reveal" id="como">
+  <div class="sec-center">
+    <span class="eyebrow">COMO FUNCIONA</span>
+    <h2>Quatro passos para o relatório completo</h2>
+    <p>Sem planilhas complexas, sem horas de trabalho manual. Só preencher, clicar e receber.</p>
+  </div>
+  <div class="steps-flow">
+    <div class="step-box"><div class="step-num">01</div><div class="step-icon">🏢</div><div class="step-title">Dados da empresa</div><div class="step-desc">CNPJ, setor, localização e sócios. Menos de 2 minutos para preencher.</div></div>
+    <div class="step-box"><div class="step-num">02</div><div class="step-icon">📊</div><div class="step-title">Dados financeiros</div><div class="step-desc">Receita, lucro, balanço e EBITDA dos últimos 3 anos. Pode colar da planilha.</div></div>
+    <div class="step-box"><div class="step-num">03</div><div class="step-icon">🏦</div><div class="step-title">Seleciona as linhas</div><div class="step-desc">Escolhe quais linhas de crédito quer analisar: BNDES, BRDE, bancos, fintechs.</div></div>
+    <div class="step-box"><div class="step-num">04</div><div class="step-icon">✦</div><div class="step-title">Relatório completo</div><div class="step-desc">Score, rating, elegibilidade por linha, recomendação estratégica e lista de documentos.</div></div>
+  </div>
+</section>
+<section class="features reveal" id="funcionalidades">
+  <div class="sec-center">
+    <span class="eyebrow">FUNCIONALIDADES</span>
+    <h2>Tudo que um financiamento precisa, num clique</h2>
+    <p>Desenvolvido por quem estrutura crédito corporativo no dia a dia.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-ico">🧠</div><div class="feat-t">IA de Crédito Avançada</div><div class="feat-d">Modelo de scoring treinado com critérios reais de aprovação do BNDES, BRDE e bancos privados.</div><span class="feat-tag">INTELIGÊNCIA ARTIFICIAL</span></div>
+    <div class="feat"><div class="feat-ico">📄</div><div class="feat-t">Relatório Institucional</div><div class="feat-d">Documento completo e profissional para entregar ao banco com análise narrativa e recomendação.</div><span class="feat-tag">PRONTO PARA ENVIAR</span></div>
+    <div class="feat"><div class="feat-ico">🏦</div><div class="feat-t">6 Linhas de Crédito</div><div class="feat-d">BNDES FINEM, Finame, Capital de Giro, BRDE, bancos comerciais e fintechs simultaneamente.</div><span class="feat-tag">BNDES · BRDE · BANCOS</span></div>
+    <div class="feat"><div class="feat-ico">⚡</div><div class="feat-t">60 Segundos</div><div class="feat-d">O que levaria horas de trabalho manual é entregue automaticamente. Processe vários clientes por dia.</div><span class="feat-tag">VELOCIDADE</span></div>
+    <div class="feat"><div class="feat-ico">📋</div><div class="feat-t">Pacote Documentário</div><div class="feat-d">Lista personalizada dos documentos necessários para cada linha de crédito com ordem de prioridade.</div><span class="feat-tag">CHECKLIST AUTOMÁTICO</span></div>
+    <div class="feat"><div class="feat-ico">📈</div><div class="feat-t">Dashboard de Carteira</div><div class="feat-d">Acompanhe todas as análises, histórico de ratings e pipeline de crédito em painel centralizado.</div><span class="feat-tag">GESTÃO COMPLETA</span></div>
+  </div>
+</section>
+<section class="paraquem reveal">
+  <div class="sec-center"><span class="eyebrow">PARA QUEM É</span><h2>Feito para quem trabalha com empresas</h2></div>
+  <div class="cards-row">
+    <div class="pq-card"><div class="pq-emoji">🧾</div><div class="pq-title">Escritórios de Contabilidade</div><div class="pq-desc">Ofereça assessoria de crédito como serviço adicional e gere receita recorrente sem contratar especialistas.</div><div class="pq-items"><div class="pq-item"><span class="pq-check">✓</span>Atenda mais clientes em menos tempo</div><div class="pq-item"><span class="pq-check">✓</span>Relatórios prontos para o banco</div><div class="pq-item"><span class="pq-check">✓</span>Diferencial competitivo no mercado</div></div></div>
+    <div class="pq-card"><div class="pq-emoji">💼</div><div class="pq-title">Consultores Financeiros</div><div class="pq-desc">Automatize a etapa de análise e foque no relacionamento com clientes e negociação com bancos.</div><div class="pq-items"><div class="pq-item"><span class="pq-check">✓</span>Análise em 60s em vez de horas</div><div class="pq-item"><span class="pq-check">✓</span>Score e rating padronizados</div><div class="pq-item"><span class="pq-check">✓</span>Estratégia de abordagem por linha</div></div></div>
+    <div class="pq-card"><div class="pq-emoji">🏭</div><div class="pq-title">Empresas (PMEs)</div><div class="pq-desc">Entenda sua situação de crédito antes de ir ao banco e chegue preparado para a negociação.</div><div class="pq-items"><div class="pq-item"><span class="pq-check">✓</span>Saiba sua elegibilidade de antemão</div><div class="pq-item"><span class="pq-check">✓</span>Liste os documentos necessários</div><div class="pq-item"><span class="pq-check">✓</span>Chegue ao banco com proposta estruturada</div></div></div>
+  </div>
+</section>
+<section class="pricing reveal" id="precos">
+  <div class="sec-center"><span class="eyebrow">PLANOS</span><h2>Simples e transparente</h2><p>Comece grátis por 14 dias. Sem cartão de crédito.</p></div>
+  <div class="price-grid">
+    <div class="pc"><div class="pc-tier">STARTER</div><div class="pc-name">Básico</div><div class="pc-price"><span class="pc-cur">R$</span><span class="pc-num">197</span><span class="pc-per">/mês</span></div><div class="pc-desc">Para escritórios que estão começando a oferecer assessoria de crédito.</div><div class="pc-div"></div><div class="pc-feats"><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">10 análises por mês</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Score + Relatório PDF</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">3 linhas de crédito</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Suporte por e-mail</span></div><div class="pf"><span class="pf-no">✗</span><span class="pf-t dim">Dashboard de carteira</span></div><div class="pf"><span class="pf-no">✗</span><span class="pf-t dim">Exportação Word/Excel</span></div><div class="pf"><span class="pf-no">✗</span><span class="pf-t dim">Marca personalizada</span></div></div><button class="pc-btn pc-btn-g" onclick="window.open('https://wa.me/5551998504041?text=Olá! Quero o plano Básico do CredX.','_blank')">Começar 14 dias grátis</button></div>
+    <div class="pc hot"><div class="hot-badge">✦ MAIS POPULAR</div><div class="pc-tier">PROFESSIONAL</div><div class="pc-name">Pro</div><div class="pc-price"><span class="pc-cur">R$</span><span class="pc-num">497</span><span class="pc-per">/mês</span></div><div class="pc-desc">Para escritórios que querem monetizar assessoria de crédito como serviço recorrente.</div><div class="pc-div"></div><div class="pc-feats"><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Análises ilimitadas</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Score + Word + PDF + Excel</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Todas as 6 linhas de crédito</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Dashboard de carteira completo</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Marca personalizada</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Suporte prioritário (WhatsApp)</span></div><div class="pf"><span class="pf-ok">✓</span><span class="pf-t">Novidades em prim

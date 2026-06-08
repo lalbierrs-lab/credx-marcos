@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CredX — Sistema de Análise de Crédito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0D0F14;--ink2:#161A23;--ink3:#1E2330;--teal:#00C9A7;--teal2:#00F5CC;--amber:#FFB800;--red:#FF4D6D;--green:#2ECC71;--blue:#4D9EFF;--fog:#8891A5;--mist:#C4CAD8;--snow:#F0F2F8;--border:rgba(255,255,255,0.07);--border2:rgba(0,201,167,0.22);--card:rgba(22,26,35,0.96);}
+body{font-family:'Syne',sans-serif;background:var(--ink);color:var(--snow);min-height:100vh;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(0,201,167,0.07),transparent 70%);top:-200px;right:-100px;animation:d1 20s ease-in-out infinite}
+.orb2{width:450px;height:450px;background:radial-gradient(circle,rgba(77,158,255,0.05),transparent 70%);bottom:-100px;left:-80px;animation:d2 25s ease-in-out infinite}
+@keyframes d1{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,80px)}}
+@keyframes d2{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,-60px)}}
+nav{position:sticky;top:0;z-index:200;height:64px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(13,15,20,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:11px;cursor:pointer;text-decoration:none}
+.brand-mark{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#00C9A7,#00F5CC);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:#0D0F14}
+.brand-name{font-size:18px;font-weight:800;color:var(--snow);letter-spacing:-0.03em}
+.brand-name span{color:var(--teal)}
+.brand-sub{font-size:10px;color:var(--fog);font-family:'JetBrains Mono',monospace;letter-spacing:.1em}
+.nav-tabs{display:flex;gap:4px}
+.ntab{padding:7px 18px;border-radius:20px;font-size:13px;font-weight:600;color:var(--fog);background:none;border:none;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s}
+.ntab:hover{color:var(--snow);background:rgba(255,255,255,.06)}
+.ntab.on{color:var(--teal);background:rgba(0,201,167,.1)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nbadge{font-size:10px;font-family:'JetBrains Mono',monospace;padding:4px 11px;border-radius:20px;background:rgba(0,201,167,.1);color:var(--teal);border:1px solid var(--border2)}
+.app-wrap{display:flex;min-height:calc(100vh - 64px);position:relative;z-index:1}
+.sidebar{width:210px;flex-shrink:0;background:var(--ink2);border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:3px}
+.sb-sec{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.12em;padding:14px 10px 6px;margin-top:6px}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--fog);cursor:pointer;transition:all .15s;border:none;background:none;font-family:'Syne',sans-serif;width:100%;text-align:left}
+.sbi:hover{background:rgba(255,255,255,.05);color:var(--snow)}
+.sbi.on{background:rgba(0,201,167,.1);color:var(--teal)}
+.sbi-ic{width:18px;text-align:center;flex-shrink:0;font-size:15px}
+.sbi-badge{margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;background:rgba(0,201,167,.15);color:var(--teal);padding:2px 7px;border-radius:10px}
+.sb-foot{margin-top:auto;padding:14px 10px;border-top:1px solid var(--border);font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--fog);line-height:1.7}
+.sb-foot strong{color:var(--teal)}
+.content{flex:1;padding:32px;max-width:1080px;overflow-y:auto}
+.pg-head{margin-bottom:28px}
+.pg-title{font-family:'Instrument Serif',serif;font-size:30px;letter-spacing:-.02em;color:var(--snow)}
+.pg-sub{font-size:13px;color:var(--fog);margin-top:5px;font-weight:400}
+.wizard{display:flex;align-items:flex-start;gap:0;margin-bottom:36px;position:relative}
+.wizard::before{content:'';position:absolute;top:13px;left:14px;right:14px;height:1px;background:var(--border);z-index:0}
+.wz{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;z-index:1;cursor:pointer}
+.wz-d{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:'JetBrains Mono',monospace;border:1.5px solid var(--border);background:var(--ink2);color:var(--fog);transition:all .3s}
+.wz.done .wz-d{background:var(--teal);border-color:var(--teal);color:var(--ink)}
+.wz.curr .wz-d{border-color:var(--teal);color:var(--teal);box-shadow:0 0 0 4px rgba(0,201,167,.15)}
+.wz-l{font-size:11px;color:var(--fog);font-weight:600;letter-spacing:.05em;text-align:center}
+.wz.curr .wz-l,.wz.done .wz-l{color:var(--snow)}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:16px}
+.fc-t{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.06em;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.fc-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:10px;font-weight:600;color:var(--fog);letter-spacing:.1em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.f input,.f select,.f textarea{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--snow);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s,background .2s;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--teal);background:rgba(0,201,167,.04)}
+.f select option{background:var(--ink2)}
+.f textarea{resize:vertical;min-height:70px}
+.ytable{width:100%;border-collapse:collapse}
+.ytable th{text-align:left;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.1em;padding:8px 12px;border-bottom:1px solid var(--border);font-weight:500}
+.ytable td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.03)}
+.ytable td:first-child{font-size:12px;color:var(--fog);font-family:'JetBrains Mono',monospace;padding-left:12px;width:80px}
+.ytable input{width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--snow);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.ytable input:focus{border-color:var(--teal)}
+.dz{border:2px dashed var(--border);border-radius:12px;padding:36px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.dz:hover,.dz.over{border-color:var(--teal);background:rgba(0,201,167,.03)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-ic{font-size:34px;margin-bottom:10px}
+.dz-tx{font-size:13px;color:var(--fog)}
+.dz-tx strong{color:var(--teal)}
+.flist{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.fitem{display:flex;align-items:center;justify-content:space-between;background:rgba(0,201,167,.06);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:12px}
+.fn{font-family:'JetBrains Mono',monospace;color:var(--teal)}
+.fsz{color:var(--fog)}
+.frm{background:none;border:none;color:var(--fog);cursor:pointer;font-size:16px;transition:color .2s}
+.frm:hover{color:var(--red)}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lb{background:rgba(255,255,255,.02);border:1.5px solid var(--border);border-radius:10px;padding:14px 15px;cursor:pointer;text-align:left;transition:all .2s;font-family:'Syne',sans-serif;color:var(--snow)}
+.lb:hover{border-color:rgba(0,201,167,.4);background:rgba(0,201,167,.04)}
+.lb.on{border-color:var(--teal);background:rgba(0,201,167,.08)}
+.lb-h{display:flex;align-items:center;justify-content:space-between}
+.lb-n{font-size:13px;font-weight:700}
+.lb-ck{color:var(--teal);font-size:14px}
+.lb-s{font-size:11px;color:var(--fog);margin-top:3px}
+.lb-tg{display:inline-block;margin-top:8px;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--amber);background:rgba(255,184,0,.08);border:1px solid rgba(255,184,0,.2);border-radius:4px;padding:2px 7px}
+.brow{display:flex;gap:11px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.btn{padding:11px 24px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:'Syne',sans-serif;transition:all .2s}
+.bg{background:rgba(255,255,255,.05);border:1.5px solid var(--border);color:var(--mist)}
+.bg:hover{border-color:rgba(255,255,255,.2);color:var(--snow)}
+.bt{background:linear-gradient(135deg,#00C9A7,#00F5CC);color:var(--ink)}
+.bt:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,201,167,.3)}
+.bt:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+#loading{display:none;position:fixed;inset:0;background:var(--ink);z-index:500;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#loading.show{display:flex}
+.ld-ring{width:64px;height:64px;position:relative;margin-bottom:32px}
+.ld-r1{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--teal);animation:spin 1s linear infinite}
+.ld-r2{position:absolute;inset:9px;border-radius:50%;border:2px solid transparent;border-top-color:rgba(0,201,167,.35);animation:spin 1.5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-t{font-family:'Instrument Serif',serif;font-size:28px;color:var(--snow);margin-bottom:8px}
+.ld-s{font-size:13px;color:var(--fog);margin-bottom:32px}
+.ld-steps{display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px}
+.ls{display:flex;align-items:center;gap:10px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--fog);padding:8px 14px;border-radius:6px;background:rgba(255,255,255,.02);border:1px solid var(--border);opacity:0;transition:all .4s}
+.ls.show{opacity:1;border-color:var(--border2);color:var(--teal)}
+.ls-d{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.err{background:rgba(255,77,109,.08);border:1px solid rgba(255,77,109,.25);border-radius:8px;padding:12px 16px;font-size:13px;color:#ff9aaa;margin-bottom:14px;display:none}
+.err.show{display:block}
+#resultado{display:none}
+.res-head{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:24px}
+.res-meta h2{font-family:'Instrument Serif',serif;font-size:28px;color:var(--snow)}
+.res-meta p{font-size:11px;color:var(--fog);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.score-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.sring{position:relative;width:90px;height:90px;flex-shrink:0}
+.sring svg{transform:rotate(-90deg)}
+.sring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sring-num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:500}
+.sring-den{font-size:10px;color:var(--fog)}
+.rating-box{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:14px 20px;text-align:center}
+.rb-lbl{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.1em;margin-bottom:6px}
+.rb-val{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:500}
+.rb-cap{font-size:12px;color:var(--fog);margin-top:6px}
+.rb-capv{font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--snow)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.kpi-l{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.1em;margin-bottom:8px}
+.kpi-v{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:500;color:var(--snow)}
+.kpi-s{font-size:11px;margin-top:4px}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--amber)}
+.rs{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px}
+.rs-t{font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--teal);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.prose{font-size:13px;line-height:1.75;color:var(--mist);white-space:pre-line;font-weight:400}
+.pts2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:600px){.pts2{grid-template-columns:1fr}}
+.pt-sec-t{font-size:10px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;margin-bottom:10px}
+.pt{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin-bottom:9px;color:var(--mist)}
+.pt-ic{flex-shrink:0;margin-top:1px}
+.clines{display:flex;flex-direction:column;gap:10px}
+.cl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.cl-n{font-size:14px;font-weight:700;color:var(--snow);margin-bottom:4px}
+.cl-d{font-size:11px;color:var(--fog);font-family:'JetBrains Mono',monospace}
+.cl-o{font-size:11px;color:var(--fog);margin-top:4px;font-style:italic}
+.el{font-size:11px;font-weight:700;padding:5px 13px;border-radius:20px;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.el-a{background:rgba(46,204,113,.12);color:var(--green);border:1px solid rgba(46,204,113,.25)}
+.el-m{background:rgba(255,184,0,.12);color:var(--amber);border:1px solid rgba(255,184,0,.25)}
+.el-b{background:rgba(255,77,109,.12);color:var(--red);border:1px solid rgba(255,77,109,.25)}
+.docs-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.docs-g{grid-template-columns:repeat(2,1fr)}}
+.doc{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s}
+.doc:hover{border-color:var(--border2);transform:translateY(-2px)}
+.doc-e{font-size:24px;margin-bottom:7px}
+.doc-n{font-size:11px;font-weight:700;color:var(--snow);margin-bottom:2px}
+.doc-t{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog)}
+.rec-box{background:linear-gradient(135deg,rgba(0,201,167,.06),rgba(77,158,255,.04));border:1px solid var(--border2);border-radius:12px;padding:18px}
+.proximo{margin-top:14px;padding:12px 16px;background:rgba(0,201,167,.08);border-radius:8px;border:1px solid var(--border2);font-size:13px}
+.proximo strong{color:var(--teal)}
+.assinatura{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-top:16px;border-top:1px solid var(--border);margin-top:18px}
+.ass-t{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--fog);line-height:1.7}
+.ass-t strong{color:var(--teal)}
+.exp-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ebtn{padding:9px 18px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:none;color:var(--mist);font-family:'Syne',sans-serif;transition:all .2s}
+.ebtn:hover{border-color:var(--teal);color:var(--teal);background:rgba(0,201,167,.06)}
+.ebtn.m{background:linear-gradient(135deg,#00C9A7,#00F5CC);color:var(--ink);border-color:transparent}
+.ebtn.m:hover{box-shadow:0 6px 20px rgba(0,201,167,.3)}
+.dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:700px){.dk-grid{grid-template-columns:1fr 1fr}}
+.dk{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 16px}
+.dk-l{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.1em;margin-bottom:10px}
+.dk-v{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:500}
+.dk-c{font-size:11px;margin-top:6px}
+.rectable{width:100%;border-collapse:collapse}
+.rectable th{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fog);letter-spacing:.1em;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.rectable td{padding:12px 14px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.rectable tr:hover td{background:rgba(255,255,255,.02)}
+.td-emp{font-weight:600;color:var(--snow)}
+.td-sc{font-family:'JetBrains Mono',monospace;font-size:12px}
+.td-dt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fog)}
+@media(max-width:768px){.sidebar{display:none}.content{padding:20px}}
+@media print{nav,.sidebar,.brow,.exp-btns,#loading{display:none!important}.content{padding:0}.app-wrap{display:block}.rs{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div id="loading">
+  <div class="ld-ring"><div class="ld-r1"></div><div class="ld-r2"></div></div>
+  <div class="ld-t">Analisando empresa</div>
+  <div class="ld-s">Nossa IA está processando os dados financeiros...</div>
+  <div class="ld-steps">
+    <div class="ls" id="ls0"><span class="ls-d"></span>1. validando dados cadastrais</div>
+    <div class="ls" id="ls1"><span class="ls-d"></span>2. calculando indicadores financeiros</div>
+    <div class="ls" id="ls2"><span class="ls-d"></span>3. rodando modelo de scoring</div>
+    <div class="ls" id="ls3"><span class="ls-d"></span>4. cruzando elegibilidade por linha</div>
+    <div class="ls" id="ls4"><span class="ls-d"></span>5. redigindo análise e recomendações</div>
+    <div class="ls" id="ls5"><span class="ls-d"></span>6. montando pacote documentário</div>
+  </div>
+</div>
+<nav>
+  <a class="brand" href="credx-landing.html">
+    <div class="brand-mark">CX</div>
+    <div><div class="brand-name">Cred<span>X</span></div><div class="brand-sub">by MAV Consultoria</div></div>
+  </a>
+  <div class="nav-tabs">
+    <button class="ntab" id="tab-dash" onclick="goTab('dash')">Dashboard</button>
+    <button class="ntab on" id="tab-nova" onclick="goTab('nova')">Nova Análise</button>
+  </div>
+  <div class="nav-right">
+    <span class="nbadge">PLANO PRO</span>
+    <a href="credx-landing.html" style="font-size:12px;color:var(--fog);text-decoration:none">← Site</a>
+  </div>
+</nav>
+<div class="app-wrap">
+  <div class="sidebar">
+    <div class="sb-sec">MENU</div>
+    <button class="sbi" id="sb-dash" onclick="goTab('dash')"><span class="sbi-ic">📊</span>Dashboard</button>
+    <button class="sbi on" id="sb-nova" onclick="goTab('nova')"><span class="sbi-ic">✦</span>Nova Análise<span class="sbi-badge">IA</span></button>
+    <div class="sb-sec">RELATÓRIOS</div>
+    <button class="sbi" onclick="goTab('dash')"><span class="sbi-ic">📁</span>Histórico<span class="sbi-badge">4</span></button>
+    <button class="sbi" onclick="goTab('dash')"><span class="sbi-ic">📈</span>Carteira</button>
+    <button class="sbi" onclick="goTab('dash')"><span class="sbi-ic">📋</span>Documentos</button>
+    <div class="sb-sec">CONTA</div>
+    <button class="sbi"><span class="sbi-ic">⚙️</span>Configurações</button>
+    <button class="sbi"><span class="sbi-ic">🏷️</span>Plano Pro</button>
+    <button class="sbi" onclick="window.open('https://wa.me/5551998504041','_blank')"><span class="sbi-ic">💬</span>Suporte</button>
+    <div class="sb-foot"><strong>PLANO PRO</strong><br>Análises ilimitadas<br>Renova 07/07/2026</div>
+  </div>
+  <div class="content" id="page-dash" style="display:none">
+    <div class="pg-head"><div class="pg-title">Dashboard</div><div class="pg-sub">Visão geral da sua carteira de análises</div></div>
+    <div class="dk-grid">
+      <div class="dk"><div class="dk-l">ANÁLISES REALIZADAS</div><div class="dk-v" style="color:var(--teal)">4</div><div class="dk-c up">+2 este mês</div></div>
+      <div class="dk"><div class="dk-l">SCORE MÉDIO</div><div class="dk-v" style="color:var(--green)">75</div><div class="dk-c up">Bom desempenho</div></div>
+      <div class="dk"><div class="dk-l">CRÉDITO MAPEADO</div><div class="dk-v" style="color:var(--blue)">R$38M</div><div class="dk-c up">potencial total</div></div>
+      <div class="dk"><div class="dk-l">TAXA APROVAÇÃO EST.</div><div class="dk-v" style="color:var(--amber)">68%</div><div class="dk-c neu">acima da média</div></div>
+    </div>
+    <div class="rs">
+      <div class="rs-t">ANÁLISES RECENTES</div>
+      <table class="rectable">
+        <thead><tr><th>EMPRESA</th><th>CNPJ</th><th>SCORE</th><th>RATING</th><th>DATA</th></tr></thead>
+        <tbody>
+          <tr><td><span class="td-emp">Usina Litoral Ltda</span></td><td><span class="td-dt">47.928.568/0001-30</span></td><td><span class="td-sc" style="color:var(--amber)">61/100</span></td><td><span class="el el-m">B+</span></td><td><span class="td-dt">05/06/2026</span></td></tr>
+          <tr><td><span class="td-emp">Tellus Engenharia Ltda</span></td><td><span class="td-dt">19.793.670/0001-30</span></td><td><span class="td-sc" style="color:var(--green)">78/100</span></td><td><span class="el el-a">A-</span></td><td><span class="td-dt">03/06/2026</span></td></tr>
+          <tr><td><span class="td-emp">Planalto Explosivos EIRELI</span></td><td><span class="td-dt">09.368.844/0001-64</span></td><td><span class="td-sc" style="color:var(--green)">74/100</span></td><td><span class="el el-a">BB+</span></td><td><span class="td-dt">01/06/2026</span></td></tr>
+          <tr><td><span class="td-emp">ZTC Negócios Ltda</span></td><td><span class="td-dt">54.874.627/0001-09</span></td><td><span class="td-sc" style="color:var(--green)">88/100</span></td><td><span class="el el-a">A+</span></td><td><span class="td-dt">28/05/2026</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="text-align:center;margin-top:20px"><button class="btn bt" onclick="goTab('nova')">+ Nova Análise de Crédito</button></div>
+  </div>
+  <div class="content" id="page-nova">
+    <div class="pg-head"><div class="pg-title">Nova Análise</div><div class="pg-sub">Preencha os dados para gerar o relatório completo de crédito</div></div>
+    <div class="wizard">
+      <div class="wz curr" id="wz1" onclick="if(step>1)goStep(1)"><div class="wz-d" id="wd1">1</div><div class="wz-l">Empresa</div></div>
+      <div class="wz" id="wz2" onclick="if(step>2)goStep(2)"><div class="wz-d" id="wd2">2</div><div class="wz-l">Financeiro</div></div>
+      <div class="wz" id="wz3" onclick="if(step>3)goStep(3)"><div class="wz-d" id="wd3">3</div><div class="wz-l">Operação</div></div>
+      <div class="wz" id="wz4"><div class="wz-d" id="wd4">4</div><div class="wz-l">Linhas</div></div>
+    </div>
+    <div class="err" id="err-msg"></div>
+    <div id="s1">
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>DADOS CADASTRAIS</div>
+        <div class="g2" style="margin-bottom:12px">
+          <div class="f"><label>Razão Social *</label><input id="razao" placeholder="Nome completo da empresa"/></div>
+          <div class="f"><label>CNPJ</label><input id="cnpj" placeholder="XX.XXX.XXX/XXXX-XX"/></div>
+        </div>
+        <div class="g3" style="margin-bottom:12px">
+          <div class="f"><label>Setor *</label>
+            <select id="setor"><option value="">Selecione...</option>
+              <option>Indústria de Transformação</option><option>Comércio Atacadista</option><option>Comércio Varejista</option><option>Construção Civil</option><option>Serviços</option><option>Agronegócio</option><option>Transporte e Logística</option><option>Tecnologia</option><option>Saúde</option><option>Energia e Meio Ambiente</option><option>Outro</option>
+            </select>
+          </div>
+          <div class="f"><label>Município</label><input id="cidade" placeholder="Ex: Florianópolis"/></div>
+          <div class="f"><label>UF</label>
+            <select id="uf"><option value="">UF</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
+            </select>
+          </div>
+        </div>
+        <div class="g2" style="margin-bottom:12px">
+          <div class="f"><label>Ano de Fundação</label><input id="fundacao" placeholder="Ex: 2010"/></div>
+          <div class="f"><label>Sócios / Administradores</label><input id="socios" placeholder="Nome(s) dos sócios"/></div>
+        </div>
+        <div class="f"><label>Objeto Social</label><textarea id="objeto" placeholder="Descreva as atividades principais da empresa..."></textarea></div>
+      </div>
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>DOCUMENTOS (OPCIONAL)</div>
+        <div class="dz" id="dz" ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
+          <input type="file" multiple accept=".pdf,.xlsx,.xls,.docx,.csv" onchange="addFiles(this.files)"/>
+          <div class="dz-ic">📁</div>
+          <div class="dz-tx"><strong>Arraste ou clique</strong> para enviar balanços, DREs e balancetes<br><span style="font-size:11px;color:var(--fog)">PDF · Excel · Word · CSV</span></div>
+        </div>
+        <div class="flist" id="flist"></div>
+      </div>
+      <div class="brow"><button class="btn bt" onclick="goStep(2)">Próximo: Financeiro →</button></div>
+    </div>
+    <div id="s2" style="display:none">
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>RECEITA BRUTA — R$ MIL</div>
+        <table class="ytable"><thead><tr><th>ANO</th><th>VALOR (R$ MIL)</th></tr></thead><tbody>
+          <tr><td>2023</td><td><input type="number" id="rec23" placeholder="0"/></td></tr>
+          <tr><td>2024</td><td><input type="number" id="rec24" placeholder="0"/></td></tr>
+          <tr><td>2025</td><td><input type="number" id="rec25" placeholder="0"/></td></tr>
+        </tbody></table>
+      </div>
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>LUCRO LÍQUIDO — R$ MIL</div>
+        <table class="ytable"><thead><tr><th>ANO</th><th>VALOR (R$ MIL)</th></tr></thead><tbody>
+          <tr><td>2023</td><td><input type="number" id="luc23" placeholder="0"/></td></tr>
+          <tr><td>2024</td><td><input type="number" id="luc24" placeholder="0"/></td></tr>
+          <tr><td>2025</td><td><input type="number" id="luc25" placeholder="0"/></td></tr>
+        </tbody></table>
+      </div>
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>BALANÇO PATRIMONIAL (R$ MIL)</div>
+        <div class="g3">
+          <div class="f"><label>Ativo Total</label><input type="number" id="ativo" placeholder="0"/></div>
+          <div class="f"><label>Passivo Total</label><input type="number" id="passivo" placeholder="0"/></div>
+          <div class="f"><label>Patrimônio Líquido</label><input type="number" id="pl" placeholder="0"/></div>
+        </div>
+      </div>
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>ENDIVIDAMENTO & EBITDA (R$ MIL)</div>
+        <div class="g2">
+          <div class="f"><label>Dívida Financeira Total</label><input type="number" id="divida" placeholder="0"/></div>
+          <div class="f"><label>EBITDA — último exercício</label><input type="number" id="ebitda" placeholder="0"/></div>
+        </div>
+      </div>
+      <div class="brow">
+        <button class="btn bg" onclick="goStep(1)">← Voltar</button>
+        <button class="btn bt" onclick="goStep(3)">Próximo: Operação →</button>
+      </div>
+    </div>
+    <div id="s3" style="display:none">
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>OPERAÇÃO DE CRÉDITO PRETENDIDA</div>
+        <div class="g3" style="margin-bottom:12px">
+          <div class="f"><label>Valor Solicitado (R$ mil)</label><input type="number" id="solicitado" placeholder="0"/></div>
+          <div class="f"><label>Prazo (meses)</label><input type="number" id="prazo" placeholder="60"/></div>
+          <div class="f"><label>Finalidade *</label>
+            <select id="finalidade"><option value="">Selecione...</option>
+              <option>Capital de Giro</option><option>Aquisição de Máquinas/Equipamentos</option><option>Expansão / Nova Unidade</option><option>Refinanciamento de Dívidas</option><option>Infraestrutura e Obras</option><option>Exportação / Importação</option><option>Inovação e Tecnologia</option><option>ESG / Sustentabilidade</option><option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="f"><label>Garantias disponíveis</label><textarea id="garantias" placeholder="Ex: imóvel avaliado em R$ 2M, recebíveis de R$ 500k/mês, aval dos sócios..."></textarea></div>
+      </div>
+      <div class="brow">
+        <button class="btn bg" onclick="goStep(2)">← Voltar</button>
+        <button class="btn bt" onclick="goStep(4)">Próximo: Linhas de Crédito →</button>
+      </div>
+    </div>
+    <div id="s4" style="display:none">
+      <div class="fc">
+        <div class="fc-t"><span class="fc-dot"></span>SELECIONE AS LINHAS DE CRÉDITO</div>
+        <div class="lg">
+          <div class="lb on" id="lb-finem" onclick="togLine('finem')"><div class="lb-h"><span class="lb-n">BNDES FINEM</span><span class="lb-ck" id="lck-finem">✓</span></div><div class="lb-s">Projetos ≥ R$ 10M</div><span class="lb-tg">ATÉ 20 ANOS</span></div>
+          <div class="lb on" id="lb-finame" onclick="togLine('finame')"><div class="lb-h"><span class="lb-n">BNDES Finame</span><span class="lb-ck" id="lck-finame">✓</span></div><div class="lb-s">Máquinas & Equipamentos</div><span class="lb-tg">ATÉ 10 ANOS</span></div>
+          <div class="lb" id="lb-bndes_cg" onclick="togLine('bndes_cg')"><div class="lb-h"><span class="lb-n">BNDES Capital de Giro</span><span class="lb-ck" id="lck-bndes_cg" style="display:none">✓</span></div><div class="lb-s">Recebíveis como garantia</div><span class="lb-tg">ATÉ 5 ANOS</span></div>
+          <div class="lb on" id="lb-brde" onclick="togLine('brde')"><div class="lb-h"><span class="lb-n">BRDE / Fomento</span><span class="lb-ck" id="lck-brde">✓</span></div><div class="lb-s">Agências Sul & Sudeste</div><span class="lb-tg">REGIONAL</span></div>
+          <div class="lb on" id="lb-bancos" onclick="togLine('bancos')"><div class="lb-h"><span class="lb-n">Bancos Comerciais</span><span class="lb-ck" id="lck-bancos">✓</span></div><div class="lb-s">Bradesco, Itaú, Santander</div><span class="lb-tg">GERAL</span></div>
+          <div class="lb" id="lb-fintech" onclick="togLine('fintech')"><div class="lb-h"><span class="lb-n">Fintechs & FIDCs</span><span class="lb-ck" id="lck-fintech" style="display:none">✓</span></div><div class="lb-s">Crédito alternativo</div><span class="lb-tg">RÁPIDO</span></div>
+        </div>
+      </div>
+      <div class="brow">
+        <button class="btn bg" onclick="goStep(3)">← Voltar</button>
+        <button class="btn bt" onclick="runAnalysis()">✦ Gerar Análise Completa</button>
+      </div>
+    </div>
+    <div id="resultado">
+      <div class="rs">
+        <div class="res-head">
+          <div class="res-meta"><h2 id="r-empresa"></h2><p id="r-meta"></p></div>
+          <div class="score-wrap">
+            <div class="sring">
+              <svg width="90" height="90" viewBox="0 0 90 90">
+                <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+                <circle id="r-ring" cx="45" cy="45" r="38" fill="none" stroke="#2ECC71" stroke-width="7" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" style="transition:stroke-dashoffset 1.2s ease"/>
+              </svg>
+              <div class="sring-center"><span class="sring-num" id="r-score-num"></span><span class="sring-den">/100</span></div>
+            </div>
+            <div class="rating-box">
+              <div class="rb-lbl">RATING</div><div class="rb-val" id="r-rating"></div>
+              <div class="rb-cap">CAPACIDADE</div><div class="rb-capv" id="r-cap"></div>
+            </div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-l">CAGR RECEITA</div><div class="kpi-v" id="r-cagr"></div><div class="kpi-s up">↑ crescimento</div></div>
+          <div class="kpi"><div class="kpi-l">MARGEM LÍQUIDA</div><div class="kpi-v" id="r-margem"></div><div class="kpi-s up">↑ rentabilidade</div></div>
+          <div class="kpi"><div class="kpi-l">DÍVIDA / EBITDA</div><div class="kpi-v" id="r-debitda"></div><div class="kpi-s neu">alavancagem</div></div>
+          <div class="kpi"><div class="kpi-l">ALAVANCAGEM</div><div class="kpi-v" id="r-alav"></div><div class="kpi-s neu">passivo/ativo</div></div>
+        </div>
+      </div>
+      <div class="rs"><div class="rs-t">RESUMO EXECUTIVO</div><div class="prose" id="r-resumo"></div>
+        <div class="pts2">
+          <div><div class="pt-sec-t" style="color:var(--green)">PONTOS FORTES</div><div id="r-fortes"></div></div>
+          <div><div class="pt-sec-t" style="color:var(--amber)">PONTOS DE ATENÇÃO</div><div id="r-atencao"></div></div>
+        </div>
+      </div>
+      <div class="rs"><div class="rs-t">ELEGIBILIDADE POR LINHA DE CRÉDITO</div><div class="clines" id="r-linhas"></div></div>
+      <div class="rs"><div class="rs-t">RECOMENDAÇÃO ESTRATÉGICA</div><div class="rec-box"><div class="prose" id="r-rec"></div><div class="proximo" id="r-proximo"></div></div></div>
+      <div class="rs"><div class="rs-t">PACOTE DOCUMENTÁRIO RECOMENDADO</div><div class="docs-g" id="r-docs"></div></div>
+      <div class="rs">
+        <div class="assinatura">
+          <div class="ass-t"><strong>MAV Consultoria Financeira e Estratégia de Negócios</strong><br>(51) 99850-4041 · PIX: 44.447.576/0001-77 (Banco Safra)<br>Relatório CredX · <span id="r-data-ass"></span></div>
+          <div class="exp-btns">
+            <button class="ebtn" onclick="novaAnalise()">+ Nova Análise</button>
+            <button class="ebtn" onclick="window.print()">⬇ Exportar PDF</button>
+            <button class="ebtn m" onclick="window.open('https://wa.me/5551998504041?text=Olá Marcos, preciso do relatório Word do CredX!','_blank')">📄 Solicitar Word</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const ANALISE_URL="/.netlify/functions/analisar";
+let step=1,selLines=["finem","finame","brde","bancos"],files=[];
+function goTab(t){["dash","nova"].forEach(x=>{document.getElementById("page-"+x).style.display=x===t?"block":"none";document.getElementById("tab-"+x).classList.toggle("on",x===t);document.getElementById("sb-"+x).classList.toggle("on",x===t);});}
+function goStep(n){document.getElementById("resultado").style.display="none";for(let i=1;i<=4;i++){document.getElementById("s"+i).style.display=i===n?"block":"none";const wz=document.getElementById("wz"+i),wd=document.getElementById("wd"+i);wz.classList.remove("curr","done");if(i<n){wz.classList.add("done");wd.textContent="✓";}else if(i===n){wz.classList.add("curr");wd.textContent=String(i);}else{wd.textContent=String(i);}}step=n;}
+function togLine(id){const idx=selLines.indexOf(id),btn=document.getElementById("lb-"+id),ck=document.getElementById("lck-"+id);if(idx>-1){selLines.splice(idx,1);btn.classList.remove("on");ck.style.display="none";}else{selLines.push(id);btn.classList.add("on");ck.style.display="inline";}}
+function addFiles(fs){Array.from(fs).forEach(f=>{files.push({name:f.name,size:(f.size/1024).toFixed(0)+"KB"});});renderFiles();}
+function removeFile(i){files.splice(i,1);renderFiles();}
+function renderFiles(){document.getElementById("flist").innerHTML=files.map((f,i)=>`<div class="fitem"><span class="fn">📄 ${f.name}</span><span class="fsz">${f.size}</span><button class="frm" onclick="removeFile(${i})">×</button></div>`).join("");}
+function dzOver(e){e.preventDefault();document.getElementById("dz").classList.add("over")}
+function dzLeave(){document.getElementById("dz").classList.remove("over")}
+function dzDrop(e){e.preventDefault();dzLeave();addFiles(e.dataTransfer.files)}
+function setRing(score){const circ=238.76,color=score>=70?"#2ECC71":score>=50?"#FFB800":"#FF4D6D",ring=document.getElementById("r-ring");ring.style.stroke=color;ring.style.strokeDashoffset=circ*(1-score/100);document.getElementById("r-score-num").style.color=color;document.getElementById("r-score-num").textContent=score;document.getElementById("r-rating").style.color=color;}
+function novaAnalise(){document.getElementById("resultado").style.display="none";goStep(1);}
+async function runAnalysis(){
+  if(selLines.length===0){alert("Selecione ao menos uma linha de crédito.");return;}
+  const errEl=document.getElementById("err-msg");errEl.classList.remove("show");
+  const LINHAS_MAP={finem:"BNDES FINEM",finame:"BNDES Finame",bndes_cg:"BNDES Capital de Giro",brde:"BRDE / Fomento",bancos:"Bancos Comerciais",fintech:"Fintechs & FIDCs"};
+  const linhas=selLines.map(l=>LINHAS_MAP[l]).join(", ");
+  const gv=id=>(document.getElementById(id)||{}).value||"";
+  document.getElementById("loading").classList.add("show");
+  [0,1,2,3,4,5].forEach(i=>document.getElementById("ls"+i).classList.remove("show"));
+  let li=0;
+  const iv=setInterval(()=>{if(li<6){document.getElementById("ls"+li).classList.add("show");li++;}else clearInterval(iv);},900);
+  const prompt=`Você é analista sênior de crédito corporativo da MAV Consultoria Financeira e Estratégia de Negócios (Marcos Vaz), (51) 99850-4041.\n\nEMPRESA:\n- Razão Social: ${gv("razao")||"Não informado"}\n- CNPJ: ${gv("cnpj")||"Não informado"}\n- Setor: ${gv("setor")||"Não informado"}\n- Município/UF: ${gv("cidade")}/${gv("uf")}\n- Fundação: ${gv("fundacao")||"Não informado"}\n- Sócios: ${gv("socios")||"Não informado"}\n- Objeto: ${gv("objeto")||"Não informado"}\n\nFINANCEIRO (R$ mil):\nReceita: 2023=${gv("rec23")||0}, 2024=${gv("rec24")||0}, 2025=${gv("rec25")||0}\nLucro: 2023=${gv("luc23")||0}, 2024=${gv("luc24")||0}, 2025=${gv("luc25")||0}\nAtivo=${gv("ativo")||0}, Passivo=${gv("passivo")||0}, PL=${gv("pl")||0}\nDívida=${gv("divida")||0}, EBITDA=${gv("ebitda")||0}\n\nOPERAÇÃO: Valor=R$${gv("solicitado")||0}mil, Prazo=${gv("prazo")||"?"}meses, Finalidade=${gv("finalidade")||"?"}\nGarantias: ${gv("garantias")||"não informado"}\n\nLINHAS: ${linhas}\n\nRetorne APENAS JSON válido (sem markdown):\n{"score":<0-100>,"rating":"<A+|A|A-|B+|B|B-|C+|C|C->","capacidade_pagamento":"<R$ X,X mi/ano>","divida_ebitda":"<Xx>","margem_liquida":"<XX,X%>","cagr_receita":"<XX,X%>","alavancagem":"<XX,X%>","resumo_executivo":"<3 parágrafos densos>","pontos_fortes":["<item>","<item>","<item>","<item>"],"pontos_atencao":["<item>","<item>","<item>"],"linhas_credito":[{"nome":"<nome>","elegibilidade":"<Alta|Média|Baixa>","valor_estimado":"<R$ X a Y mi>","taxa":"<ex: TJLP+2,5%>","prazo":"<ex: até 10 anos>","observacao":"<1 frase>"}],"documentos":[{"nome":"<nome>","tipo":"<Word|PDF|Excel>","emoji":"<emoji>","prioridade":"<Alta|Média>"}],"recomendacao":"<2 parágrafos>","proximo_passo":"<1 ação concreta>","data":"<7 de junho de 2026>"}\n\nInclua somente as linhas: ${linhas}. Liste 8 documentos estratégicos.`;
+  try{
+    const res=await fetch(ANALISE_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+    clearInterval(iv);[0,1,2,3,4,5].forEach(i=>document.getElementById("ls"+i).classList.add("show"));
+    const data=await res.json();
+    const text=(data.content||[]).map(b=>b.text||"").join("").replace(/```json|```/g,"").trim();
+    const r=JSON.parse(text);
+    setTimeout(()=>{document.getElementById("loading").classList.remove("show");renderResult(r,gv("razao")||"Empresa Analisada");},500);
+  }catch(e){
+    clearInterval(iv);document.getElementById("loading").classList.remove("show");
+    errEl.textContent="Erro ao processar. Verifique os campos e tente novamente. Certifique-se que está online.";errEl.classList.add("show");
+  }
+}
+function renderResult(r,empresa){
+  document.getElementById("r-empresa").textContent=empresa;
+  document.getElementById("r-meta").textContent="RELATÓRIO DE CRÉDITO · "+r.data+" · MAV CONSULTORIA · (51) 99850-4041";
+  document.getElementById("r-data-ass").textContent=r.data;
+  setRing(r.score||0);
+  document.getElementById("r-rating").textContent=r.rating||"—";
+  document.getElementById("r-cap").textContent=r.capacidade_pagamento||"—";
+  document.getElementById("r-cagr").textContent=r.cagr_receita||"—";
+  document.getElementById("r-margem").textContent=r.margem_liquida||"—";
+  document.getElementById("r-debitda").textContent=r.divida_ebitda||"—";
+  document.getElementById("r-alav").textContent=r.alavancagem||"—";
+  document.getElementById("r-resumo").textContent=r.resumo_executivo||"";
+  document.getElementById("r-fortes").innerHTML=(r.pontos_fortes||[]).map(p=>`<div class="pt"><span class="pt-ic" style="color:var(--green)">✓</span><span>${p}</span></div>`).join("");
+  document.getElementById("r-atencao").innerHTML=(r.pontos_atencao||[]).map(p=>`<div class="pt"><span class="pt-ic" style="color:var(--amber)">⚠</span><span>${p}</span></div>`).join("");
+  const elC=el=>el==="Alta"?"el-a":el==="Média"?"el-m":"el-b";
+  document.getElementById("r-linhas").innerHTML=(r.linhas_credito||[]).map(l=>`<div class="cl"><div><div class="cl-n">${l.nome}</div><div class="cl-d">${l.valor_estimado} · ${l.taxa} · ${l.prazo}</div><div class="cl-o">${l.observacao}</div></div><span class="el ${elC(l.elegibilidade)}">${l.elegibilidade}</span></div>`).join("");
+  document.getElementById("r-rec").textContent=r.recomendacao||"";
+  document.getElementById("r-proximo").innerHTML=`<strong style="color:var(--teal)">Próximo passo imediato:</strong><br><span style="color:var(--mist)">${r.proximo_passo||""}</span>`;
+  document.getElementById("r-docs").innerHTML=(r.documentos||[]).map(d=>`<div class="doc"><div class="doc-e">${d.emoji}</div><div class="doc-n">${d.nome}</div><div class="doc-t">${d.tipo} · ${d.prioridade}</div></div>`).join("");
+  for(let i=1;i<=4;i++)document.getElementById("s"+i).style.display="none";
+  document.getElementById("resultado").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+goTab("nova");
+</script>
+</body>
+</html>
